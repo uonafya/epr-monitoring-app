@@ -802,17 +802,17 @@ function getOrgUnit(uid)
                     tableData += '<td class="text-right">'+action_thershold+'</td>';     
                     tableData += '</tr>';             
 
-                }  
-                getrrate(rrurl)                
+                }
+                getrrate(rrurl)
                   $('#epr_table').removeClass('hidden');
                     $('.spdata').removeClass('hidden');
                     $('.loader-sp').addClass('hidden');
                     $('.loader-sp').css('display','none');
-                    
+
                     $('#epr_table').DataTable().destroy();
                     $("table.spbox tbody").empty();
-                    $("table.spbox tbody").append(tableData);	
-                    //$('#epr_table').DataTable();         
+                    $("table.spbox tbody").append(tableData);
+                    //$('#epr_table').DataTable();
                     // $('#epr_table').DataTable( {
                     //     // dom: 'Bfrtip',
                     //     // buttons: [
@@ -822,29 +822,31 @@ function getOrgUnit(uid)
                     //     // ordering: false,
                     //     // orderable: false,
                     //     // paging: true
-                    // });                                                 
-             
+                    // });
+                }
+                },
                 error: function drawtable (request, status, error) {
                     $('.loader-sp').addClass('hidden');
                     $('#epr_table').addClass('hidden');
-                    //console.log('SP: error fetching json. :- '+error);
                     $('spdata').addClass('hidden');
-                    $('.sp_status').html('<div class ="alert alert-danger"><strong>'+request.responseJSON.httpStatusCode+': '+request.responseJSON.message+'</strong><br/>Failed to load this data. Please <a href="#" class="btn btn-xs btn-primary btn-rounded" onclick="window.location.reload(true)">refresh</a> this page to retry</div>');
+                    console.error('EPR analytics request failed', status, error, request);
+                    var msg = (request && request.responseJSON && request.responseJSON.message)
+                        ? (request.responseJSON.httpStatusCode + ': ' + request.responseJSON.message)
+                        : 'Failed to load data ('+(status || 'unknown')+')';
+                    $('.sp_status').html('<div class ="alert alert-danger"><strong>'+msg+'</strong><br/>Failed to load this data. Please <a href="#" class="btn btn-xs btn-primary btn-rounded" onclick="window.location.reload(true)">refresh</a> this page to retry</div>');
                 }
-        
-                }
-                }})
+                })
 			
 		})
  
 
 function getrrate(url){
-  
+
         $.ajax({
                 type: 'GET',
                 crossDomain: true,
-                url: url,                    
-                success: function (data) {  
+                url: url,
+                success: function (data) {
                  var rratedata= []
                     for(var i=1;i<=52;i++){
                         var rrdataaa = $.grep(data.rows, function(data){
@@ -852,27 +854,35 @@ function getrrate(url){
                         return data[1].substr(5,) === i.toString()
                         } else{
                             return null
-                        }                          
+                        }
                     })
                     if (rrdataaa.length > 0){
-                        let rrdata = rrdataaa[0] 
+                        let rrdata = rrdataaa[0]
                         rratedata.push(parseInt(rrdata[2]))
                      }else{
                         let rrdata = 0
                         rratedata.push(parseInt(rrdata))
-                     } 
+                     }
                     }
                     getEPRVisul(weeks,dataaa,rratedata,alert,action,curorg)
+                },
+                error: function (request, status, error) {
+                    console.error('EPR reporting-rate request failed', status, error, request);
+                    getEPRVisul(weeks,dataaa,[],alert,action,curorg);
                 }
             })
-        
+
 
 };
 
  }
 
  function getEPRVisul(i,ydata,rrate,alert,action,orgunit) {
-    var year = parseFloat(new Date().getFullYear()) 
+    if (typeof Highcharts === 'undefined') {
+        console.error('Highcharts library is not loaded — chart cannot render');
+        return;
+    }
+    var year = parseFloat(new Date().getFullYear())
      Highcharts.setOptions({
     colors: ['#058DC7', '#ED561B' ,'#50B432','#750D37']
 });
