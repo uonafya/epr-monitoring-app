@@ -18,15 +18,15 @@
     <link href="../../assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.css" rel="stylesheet">
     <link href="../../assets/extra-libs/DataTables/DataTables-1.10.16/css/jquery.dataTables.min.css" rel="stylesheet">
     <link href="../../assets/extra-libs/DataTables/buttons.dataTables.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.1/css/all.min.css" /><link href="../../dist/css/style.min.css" rel="stylesheet">
+    <link href="../../dist/css/style.min.css" rel="stylesheet">
     <link href="../../dist/css/custom.css" rel="stylesheet">
     <link href="../../assets/extra-libs/monthpicker/MonthPicker.css" rel="stylesheet">
     <link href="../../assets/extra-libs/monthpicker/jquery-ui.css" rel="stylesheet">
-    <script src="https://code.highcharts.com/highcharts.js"></script>
-    <script src="https://code.highcharts.com/modules/series-label.js"></script>
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+    <script src="../../code/js/highcharts.js"></script>
+    <script src="../../code/js/modules/series-label.js"></script>
+    <script src="../../code/js/modules/exporting.js"></script>
+    <script src="../../code/js/modules/export-data.js"></script>
+    <script src="../../code/js/modules/accessibility.js"></script>
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -73,7 +73,7 @@
                 </div>
                 <div class="navbar-collapse collapse" id="navbarSupportedContent" data-navbarbg="skin5">
                     <ul class="navbar-nav float-left mr-auto">
-                        <li class="nav-item d-none d-md-block"><a class="nav-link sidebartoggler waves-effect waves-light" href="javascript:void(0)" data-sidebartype="mini-sidebar"><i class="mdi mdi-menu font-24"></i></a></li>
+                        <li class="nav-item d-none d-md-block"><a class="nav-link sidebartoggler waves-effect waves-light" href="javascript:void(0)" data-sidebartype="mini-sidebar"><i class="ti-menu font-24"></i></a></li>
                     <ul class="navbar-nav float-right"><li class="nav-item search-box"><a href="/" class="btn btn-default btn-sm back-to-dhis-link">&larr; Back to DHIS</a></li>
                     </ul>
                 </div>
@@ -93,11 +93,11 @@
                     <ul id="sidebarnav" class="p-t-30">
                             <!-- County -->
                             <li class="sidebar-item">
-                                <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="mdi mdi-receipt"></i><span class="hide-menu">EPR </span></a>
+                                <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false"><i class="ti-receipt"></i><span class="hide-menu">EPR </span></a>
                                 <ul aria-expanded="false" class="collapse  first-level">
-                                    <li class="sidebar-item active"> <a class="sidebar-link waves-effect active waves-dark sidebar-link" href="epr.html" aria-expanded="false"><i class="mdi mdi-border-inside"></i><span class="hide-menu">Dashboard </span></a></li>
-                                    <li class="sidebar-item"> <a class="sidebar-link waves-effect waves-dark sidebar-link" href="epr-subcounty.html" aria-expanded="false"><i class="mdi mdi-border-inside"></i><span class="hide-menu">Sub County Summary </span></a></li>
-									<li class="sidebar-item"> <a class="sidebar-link waves-effect waves-dark sidebar-link" href="facility.html" aria-expanded="false"><i class="mdi mdi-border-inside"></i><span class="hide-menu">Facility Summary </span></a></li>
+                                    <li class="sidebar-item active"> <a class="sidebar-link waves-effect active waves-dark sidebar-link" href="epr.html" aria-expanded="false"><i class="ti-layout-grid2"></i><span class="hide-menu">Dashboard </span></a></li>
+                                    <li class="sidebar-item"> <a class="sidebar-link waves-effect waves-dark sidebar-link" href="epr-subcounty.html" aria-expanded="false"><i class="ti-layout-grid2"></i><span class="hide-menu">Sub County Summary </span></a></li>
+									<li class="sidebar-item"> <a class="sidebar-link waves-effect waves-dark sidebar-link" href="facility.html" aria-expanded="false"><i class="ti-layout-grid2"></i><span class="hide-menu">Facility Summary </span></a></li>
                                 </ul>
                             </li>
                         </ul>
@@ -802,17 +802,17 @@ function getOrgUnit(uid)
                     tableData += '<td class="text-right">'+action_thershold+'</td>';     
                     tableData += '</tr>';             
 
-                }  
-                getrrate(rrurl)                
+                }
+                getrrate(rrurl)
                   $('#epr_table').removeClass('hidden');
                     $('.spdata').removeClass('hidden');
                     $('.loader-sp').addClass('hidden');
                     $('.loader-sp').css('display','none');
-                    
+
                     $('#epr_table').DataTable().destroy();
                     $("table.spbox tbody").empty();
-                    $("table.spbox tbody").append(tableData);	
-                    //$('#epr_table').DataTable();         
+                    $("table.spbox tbody").append(tableData);
+                    //$('#epr_table').DataTable();
                     // $('#epr_table').DataTable( {
                     //     // dom: 'Bfrtip',
                     //     // buttons: [
@@ -822,29 +822,31 @@ function getOrgUnit(uid)
                     //     // ordering: false,
                     //     // orderable: false,
                     //     // paging: true
-                    // });                                                 
-             
+                    // });
+                }
+                },
                 error: function drawtable (request, status, error) {
                     $('.loader-sp').addClass('hidden');
                     $('#epr_table').addClass('hidden');
-                    //console.log('SP: error fetching json. :- '+error);
                     $('spdata').addClass('hidden');
-                    $('.sp_status').html('<div class ="alert alert-danger"><strong>'+request.responseJSON.httpStatusCode+': '+request.responseJSON.message+'</strong><br/>Failed to load this data. Please <a href="#" class="btn btn-xs btn-primary btn-rounded" onclick="window.location.reload(true)">refresh</a> this page to retry</div>');
+                    console.error('EPR analytics request failed', status, error, request);
+                    var msg = (request && request.responseJSON && request.responseJSON.message)
+                        ? (request.responseJSON.httpStatusCode + ': ' + request.responseJSON.message)
+                        : 'Failed to load data ('+(status || 'unknown')+')';
+                    $('.sp_status').html('<div class ="alert alert-danger"><strong>'+msg+'</strong><br/>Failed to load this data. Please <a href="#" class="btn btn-xs btn-primary btn-rounded" onclick="window.location.reload(true)">refresh</a> this page to retry</div>');
                 }
-        
-                }
-                }})
+                })
 			
 		})
  
 
 function getrrate(url){
-  
+
         $.ajax({
                 type: 'GET',
                 crossDomain: true,
-                url: url,                    
-                success: function (data) {  
+                url: url,
+                success: function (data) {
                  var rratedata= []
                     for(var i=1;i<=52;i++){
                         var rrdataaa = $.grep(data.rows, function(data){
@@ -852,27 +854,35 @@ function getrrate(url){
                         return data[1].substr(5,) === i.toString()
                         } else{
                             return null
-                        }                          
+                        }
                     })
                     if (rrdataaa.length > 0){
-                        let rrdata = rrdataaa[0] 
+                        let rrdata = rrdataaa[0]
                         rratedata.push(parseInt(rrdata[2]))
                      }else{
                         let rrdata = 0
                         rratedata.push(parseInt(rrdata))
-                     } 
+                     }
                     }
                     getEPRVisul(weeks,dataaa,rratedata,alert,action,curorg)
+                },
+                error: function (request, status, error) {
+                    console.error('EPR reporting-rate request failed', status, error, request);
+                    getEPRVisul(weeks,dataaa,[],alert,action,curorg);
                 }
             })
-        
+
 
 };
 
  }
 
  function getEPRVisul(i,ydata,rrate,alert,action,orgunit) {
-    var year = parseFloat(new Date().getFullYear()) 
+    if (typeof Highcharts === 'undefined') {
+        console.error('Highcharts library is not loaded — chart cannot render');
+        return;
+    }
+    var year = parseFloat(new Date().getFullYear())
      Highcharts.setOptions({
     colors: ['#058DC7', '#ED561B' ,'#50B432','#750D37']
 });
