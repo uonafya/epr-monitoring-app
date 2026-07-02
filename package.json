@@ -1,5 +1,5 @@
 {
-  "name": "Malaria Epidemic Monitoring App",
+  "name": "epr-monitoring-app",
   "version": "1.2.12",
   "description": "An App to monitor Malaria cases and help prevent occurrence of epidemics through prompt response. Data on threshold and action points are visualized to guide the program team on the appropriate interventions to miticate against malaria epidemic.",
   "license": "BSD-3-Clause",
