@@ -19,16 +19,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
       - name: Set release variables
         id: vars
         run: |
-          APP_VERSION="$(python3 -c 'import json; print(json.load(open("manifest.webapp"))["version"])')"
-          APP_SLUG="$(python3 -c 'import json,re; n=json.load(open("manifest.webapp"))["name"]; print(re.sub(r"(^-|-$)", "", re.sub(r"[^a-z0-9]+", "-", n.lower())))')"
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          APP_SLUG="$(node -p "require('./d2.config.js').name")"
           TAG_NAME="v${APP_VERSION}"
-          ZIP_NAME="${APP_SLUG}-${APP_VERSION}.zip"
 
+          echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "app_slug=${APP_SLUG}" >> "$GITHUB_OUTPUT"
           echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
-          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Check whether release tag already exists
         id: tag_check
@@ -39,24 +45,34 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build DHIS2 app zip
+      - name: Install dependencies
+        if: steps.tag_check.outputs.exists == 'false'
+        run: yarn install --frozen-lockfile
+
+      - name: Build DHIS2 app
+        if: steps.tag_check.outputs.exists == 'false'
+        run: yarn build
+
+      - name: Locate build artifact
+        id: artifact
         if: steps.tag_check.outputs.exists == 'false'
         run: |
-          zip -r "${{ steps.vars.outputs.zip_name }}" \
-            manifest.webapp \
-            assets \
-            code \
-            d3 \
-            dist \
-            html
+          ZIP_PATH="build/bundle/${{ steps.vars.outputs.app_slug }}-${{ steps.vars.outputs.app_version }}.zip"
+          if [ ! -f "${ZIP_PATH}" ]; then
+            echo "Expected build artifact not found at ${ZIP_PATH}" >&2
+            echo "Contents of build/bundle:" >&2
+            ls -la build/bundle >&2 || true
+            exit 1
+          fi
+          echo "zip_path=${ZIP_PATH}" >> "$GITHUB_OUTPUT"
 
       - name: Create or update GitHub release
         if: steps.tag_check.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.vars.outputs.tag_name }}
-          files: ${{ steps.vars.outputs.zip_name }}
+          files: ${{ steps.artifact.outputs.zip_path }}
 
       - name: Skip existing release
         if: steps.tag_check.outputs.exists == 'true'
-        run: echo "Release ${{ steps.vars.outputs.tag_name }} already exists. Bump manifest.webapp version to publish a new release."
+        run: echo "Release ${{ steps.vars.outputs.tag_name }} already exists. Bump the version in package.json to publish a new release."
